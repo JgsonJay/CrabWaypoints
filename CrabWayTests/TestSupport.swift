@@ -22,6 +22,19 @@ func makeFix(
     )
 }
 
+/// Fixes one second apart, walking due east at `pace` m/s from `start`.
+func makeWalk(
+    seconds: Range<Int>, pace: Double, speed: Double?, course: Double? = 90, courseAccuracy: Double? = 5, accuracy: Double = 5
+) -> [LocationFix] {
+    let metersPerDegree = 87_967.0 // of longitude, at the latitude makeFix uses
+    return seconds.map {
+        makeFix(
+            at: Double($0), longitude: -122.50 + pace * Double($0) / metersPerDegree, accuracy: accuracy,
+            speed: speed, speedAccuracy: speed == nil ? nil : 0.5, course: course, courseAccuracy: courseAccuracy
+        )
+    }
+}
+
 func temporaryFile() -> URL {
     URL.temporaryDirectory.appending(path: "crabway-tests/\(UUID().uuidString)/waypoints.json")
 }

@@ -79,6 +79,56 @@ struct MotionEstimatorTests {
         return motion
     }
 
+    @Test func walkingAFewMetersFromStandstillShowsSpeedAndHeading() throws {
+        var motion = run((-5..<0).map { makeFix(at: Double($0), speed: 0) })
+        makeWalk(seconds: 0..<4, pace: 1.2, speed: 1.2).forEach { motion.update(with: $0) }
+        #expect(motion.speed != nil)
+        #expect(abs(try #require(motion.heading) - 90) < 10)
+    }
+
+    @Test func slowWalkCountsAsMoving() {
+        #expect(run(makeWalk(seconds: 0..<6, pace: 0.9, speed: 0.9)).heading != nil)
+    }
+
+    @Test func positionStandsInForMissingSpeedAndCourse() throws {
+        let motion = run(makeWalk(seconds: 0..<6, pace: 1.2, speed: nil, course: nil))
+        #expect(abs(try #require(motion.speed) - 1.2) < 0.1)
+        #expect(abs(try #require(motion.heading) - 90) < 2)
+    }
+
+    @Test func positionStandsInForUnreliableCourse() throws {
+        let motion = run(makeWalk(seconds: 0..<6, pace: 1.2, speed: 1.2, course: 200, courseAccuracy: 120))
+        #expect(abs(try #require(motion.heading) - 90) < 2)
+    }
+
+    @Test func stoppingWithoutGPSSpeedClearsMotionWithinSeconds() {
+        let end = makeWalk(seconds: 0..<11, pace: 1.2, speed: nil, course: nil)
+        let stopped = (11..<21).map { second in
+            var fix = end[10]
+            fix.timestamp = start.addingTimeInterval(Double(second))
+            return fix
+        }
+        #expect(run(end).isMoving)
+        #expect(!run(end + stopped).isMoving)
+    }
+
+    @Test func rockingAtAnchorIsNotMovement() {
+        // GPS sees up to 0.7 m/s as the boat sways 1 m, but it goes nowhere.
+        let motion = run((0..<30).map {
+            let phase = Double($0) * 2 * .pi / 4.3
+            return makeFix(at: Double($0), latitude: 37.80 + 0.5 * sin(phase) / 111_195, speed: abs(0.7 * cos(phase)), course: 90)
+        })
+        #expect(!motion.isMoving)
+    }
+
+    @Test func suddenJumpInPositionIsNotMovement() {
+        for second in 11..<20 {
+            let still = (0..<10).map { makeFix(at: Double($0), speed: nil) }
+            let jumped = (10..<second).map { makeFix(at: Double($0), latitude: 37.8002, speed: nil) }
+            #expect(!run(still + jumped).isMoving)
+        }
+    }
+
     @Test func stationaryHasNoSpeedOrHeading() {
         let motion = run((0..<10).map { makeFix(at: Double($0), speed: 0.2, course: 90) })
         #expect(!motion.isMoving)
@@ -146,6 +196,16 @@ struct MotionEstimatorTests {
 }
 
 struct LocationServiceTests {
+    @Test func slowWalkFromStandstillShowsMotionWithoutGPSSpeed() throws {
+        let service = LocationService()
+        let still = (-5..<0).map { makeFix(at: Double($0), speed: nil) }
+        for fix in still + makeWalk(seconds: 0..<6, pace: 1.2, speed: nil, course: nil) {
+            service.receive([fix], now: fix.timestamp)
+        }
+        #expect(abs(try #require(service.motion.speed) - 1.2) < 0.2)
+        #expect(abs(try #require(service.motion.heading) - 90) < 5)
+    }
+
     @Test func signalLossKeepsLastPositionAndClearsMotion() {
         let service = LocationService()
         for second in 0..<5 {

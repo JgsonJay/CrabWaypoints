@@ -15,11 +15,12 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
     private(set) var access: Access = .undetermined
     /// The best current position. Kept after signal loss as the last known position; see `isStale`.
     private(set) var fix: LocationFix?
-    private(set) var motion = MotionEstimator()
+    private(set) var motion = Motion()
     /// True when a position is known but GPS has stopped updating it.
     private(set) var isStale = false
 
     @ObservationIgnored private let manager = CLLocationManager()
+    @ObservationIgnored private var estimator = MotionEstimator()
     @ObservationIgnored private var signalWatch: Task<Void, Never>?
     @ObservationIgnored private var retry = QuietRetry()
 
@@ -66,16 +67,15 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
     /// Applies new readings, oldest first.
     func receive(_ fixes: [LocationFix], now: Date = .now) {
         var latest = fix
-        var motion = motion
         for new in fixes where LocationPolicy.shouldAccept(new, over: latest, now: now) {
             latest = new
-            motion.update(with: new)
+            estimator.update(with: new)
         }
         if latest != fix {
             fix = latest
             retry = QuietRetry()
         }
-        if motion != self.motion { self.motion = motion }
+        publishMotion()
         checkSignal(now: now)
     }
 
@@ -83,7 +83,17 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
         let stale = fix.map { $0.age(at: now) > LocationPolicy.staleAfter } ?? false
         guard stale != isStale else { return }
         isStale = stale
-        if stale { motion.reset() }
+        if stale { resetMotion() }
+    }
+
+    private func resetMotion() {
+        estimator.reset()
+        publishMotion()
+    }
+
+    /// Updates `motion` only when it changes, so the interface isn't redrawn for nothing.
+    private func publishMotion() {
+        if motion != estimator.motion { motion = estimator.motion }
     }
 
     /// Core Location may stop reporting while the phone is still. Restarting updates makes it report
@@ -106,7 +116,7 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
         if newAccess == .denied {
             // Without access this position can only grow more wrong.
             fix = nil
-            motion.reset()
+            resetMotion()
             isStale = false
         }
     }

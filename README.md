@@ -48,7 +48,7 @@ The GPS limits are in `Location/LocationPolicy.swift`.
 - **Bad fixes:** a much less accurate fix is ignored while the last good one is under 10 seconds old.
 - **Signal loss:** after 10 seconds without a fix, the marker turns grey and adding waypoints is turned off.
 - **Low accuracy:** if the position could be off by more than 30 m, the app asks before saving. Above 200 m it won't save.
-- **Moving:** the direction triangle appears at about 2 knots and disappears below about 1 knot.
+- **Moving:** the direction triangle and time left appear within a few meters of setting off, from about 1.2 knots (a slow walk), and disappear within seconds of stopping. If GPS doesn't report a speed or direction, the app works them out from how the position changes.
 - **Time left:** straight-line distance divided by smoothed speed. It doesn't check that you're heading toward the waypoint.
 - **Favorites:** tap a waypoint, then the star. Favorites are yellow, and are saved with the waypoint on the phone.
 - **Saving:** each change is written to disk before it appears on the map.
