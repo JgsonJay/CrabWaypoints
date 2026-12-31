@@ -50,7 +50,9 @@ The GPS limits are in `Location/LocationPolicy.swift`.
 - **Low accuracy:** if the position could be off by more than 30 m, the app asks before saving. Above 200 m it won't save.
 - **Moving:** the direction triangle appears at about 2 knots and disappears below about 1 knot.
 - **Time left:** straight-line distance divided by smoothed speed. It doesn't check that you're heading toward the waypoint.
-- **Saving:** each change is written to disk before it appears on the map. Waypoint numbers are never reused.
+- **Favorites:** tap a waypoint, then the star. Favorites are yellow, and are saved with the waypoint on the phone.
+- **Saving:** each change is written to disk before it appears on the map.
+- **Numbering:** waypoints are numbered 1, 2, 3… from oldest to newest. Removing one moves the later numbers down, so there are never gaps.
 
 Waypoints are stored in `waypoints.json` in the app's Application Support folder. Deleting the app deletes them.
 

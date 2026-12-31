@@ -9,9 +9,14 @@ import Observation
 final class WaypointStore {
     private struct Contents: Codable {
         var version = 1
-        /// Stored separately so that deleting the newest waypoint doesn't free up its number.
-        var nextNumber = 1
         var waypoints: [Waypoint] = []
+
+        /// Numbers the waypoints 1, 2, 3… in creation order, leaving no gaps.
+        mutating func renumber() {
+            for index in waypoints.indices {
+                waypoints[index].number = index + 1
+            }
+        }
     }
 
     enum StoreError: Error {
@@ -40,7 +45,7 @@ final class WaypointStore {
     func add(_ fix: LocationFix, createdAt: Date = .now) throws -> Waypoint {
         let waypoint = Waypoint(
             id: UUID(),
-            number: contents.nextNumber,
+            number: contents.waypoints.count + 1,
             latitude: fix.latitude,
             longitude: fix.longitude,
             accuracy: fix.accuracy,
@@ -48,14 +53,22 @@ final class WaypointStore {
         )
         var updated = contents
         updated.waypoints.append(waypoint)
-        updated.nextNumber += 1
         try save(updated)
         return waypoint
     }
 
+    /// Removes a waypoint and moves the numbers after it down by one.
     func remove(_ id: Waypoint.ID) throws {
         var updated = contents
         updated.waypoints.removeAll { $0.id == id }
+        updated.renumber()
+        try save(updated)
+    }
+
+    func setFavorite(_ isFavorite: Bool, for id: Waypoint.ID) throws {
+        var updated = contents
+        guard let index = updated.waypoints.firstIndex(where: { $0.id == id }) else { return }
+        updated.waypoints[index].isFavorite = isFavorite
         try save(updated)
     }
 
@@ -70,8 +83,8 @@ final class WaypointStore {
         guard FileManager.default.fileExists(atPath: fileURL.path) else { return }
         do {
             contents = try JSONDecoder().decode(Contents.self, from: Data(contentsOf: fileURL))
-            let highestUsed = contents.waypoints.map(\.number).max() ?? 0
-            contents.nextNumber = max(contents.nextNumber, highestUsed + 1)
+            // Earlier versions left gaps when a waypoint was removed.
+            contents.renumber()
         } catch {
             failedToLoad = true
             // Set the file aside for recovery. If even that fails, refuse to save over it.

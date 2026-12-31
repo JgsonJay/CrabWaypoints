@@ -46,6 +46,25 @@ struct AppModelTests {
         #expect(try #require(model.store.waypoints.first).latitude == pressed.latitude)
     }
 
+    @Test func togglingFavoriteUpdatesTheDestinationWithoutStoppingNavigation() throws {
+        receive(makeFix())
+        model.addWaypoint(now: start)
+        let waypoint = try #require(model.store.waypoints.first)
+        model.navigate(to: waypoint)
+
+        model.toggleFavorite(waypoint)
+        #expect(model.destination?.isFavorite == true)
+        model.toggleFavorite(try #require(model.destination))
+        #expect(model.destination?.isFavorite == false)
+    }
+
+    @Test func favoritesAreYellowEvenAsTheDestination() {
+        for isDestination in [false, true] {
+            #expect(WaypointStyle(isFavorite: true, isDestination: isDestination).fill == Theme.favoriteUI)
+            #expect(WaypointStyle(isFavorite: false, isDestination: isDestination).fill != Theme.favoriteUI)
+        }
+    }
+
     @Test func onlyOneDestinationAtATime() {
         receive(makeFix())
         model.addWaypoint(now: start)
@@ -73,7 +92,8 @@ struct AppModelTests {
 
         model.navigate(to: second)
         model.remove(first)
-        #expect(model.destination == second)
+        #expect(model.destination?.id == second.id)
+        #expect(model.destination?.number == 1)
 
         model.selectedID = second.id
         model.remove(second)

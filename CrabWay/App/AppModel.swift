@@ -64,6 +64,14 @@ final class AppModel {
         }
     }
 
+    func toggleFavorite(_ waypoint: Waypoint) {
+        do {
+            try store.setFavorite(!waypoint.isFavorite, for: waypoint.id)
+        } catch {
+            alert = .saveFailed
+        }
+    }
+
     // MARK: Navigation
 
     func navigate(to waypoint: Waypoint) {

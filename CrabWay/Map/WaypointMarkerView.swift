@@ -1,15 +1,17 @@
 import MapKit
 
 final class WaypointAnnotation: NSObject, MKAnnotation {
-    let waypoint: Waypoint
-    var coordinate: CLLocationCoordinate2D { waypoint.coordinate }
+    let id: Waypoint.ID
+    let coordinate: CLLocationCoordinate2D
 
     init(_ waypoint: Waypoint) {
-        self.waypoint = waypoint
+        id = waypoint.id
+        coordinate = waypoint.coordinate
     }
 }
 
-/// A numbered circle at a saved waypoint. Larger and orange while it is the destination.
+/// A numbered circle at a saved waypoint: yellow for favorites, and larger with an orange ring while it
+/// is the destination.
 final class WaypointMarkerView: MKAnnotationView {
     /// Called when VoiceOver activates the marker. Touches are handled by the map; see `MarkerPicker`.
     var onActivate: (() -> Void)?
@@ -26,12 +28,10 @@ final class WaypointMarkerView: MKAnnotationView {
         canShowCallout = false
 
         addSubview(halo)
-        circle.textColor = .white
         circle.textAlignment = .center
         circle.adjustsFontSizeToFitWidth = true
         circle.minimumScaleFactor = 0.5
         circle.baselineAdjustment = .alignCenters
-        circle.layer.borderColor = UIColor.white.cgColor
         circle.clipsToBounds = true
         addSubview(circle)
 
@@ -47,25 +47,28 @@ final class WaypointMarkerView: MKAnnotationView {
         return onActivate != nil
     }
 
-    func update(number: Int, isSelected: Bool, isDestination: Bool) {
+    func update(with waypoint: Waypoint, isSelected: Bool, isDestination: Bool) {
         let diameter: CGFloat = isDestination || isSelected ? 42 : 34
-        let color = isDestination ? Theme.navigationUI : Theme.waypointUI
+        let style = WaypointStyle(isFavorite: waypoint.isFavorite, isDestination: isDestination)
 
-        circle.text = "\(number)"
+        circle.text = "\(waypoint.number)"
+        circle.textColor = style.ink
         circle.font = .systemFont(ofSize: diameter * 0.48, weight: .heavy)
-        circle.backgroundColor = color
+        circle.backgroundColor = style.fill
+        circle.layer.borderColor = style.ink.cgColor
         circle.layer.borderWidth = 2.5
         resize(circle, to: diameter)
 
         halo.isHidden = !(isDestination || isSelected)
         halo.backgroundColor = UIColor.white.withAlphaComponent(0.6)
-        halo.layer.borderColor = color.cgColor
+        halo.layer.borderColor = (isDestination ? Theme.navigationUI : Theme.waypointUI).cgColor
         halo.layer.borderWidth = 3
         resize(halo, to: 58)
 
         zPriority = isSelected ? .max : isDestination ? MKAnnotationViewZPriority(rawValue: 750) : .defaultUnselected
-        accessibilityLabel = "Waypoint \(number)"
-        accessibilityValue = isDestination ? "Navigating here" : nil
+        accessibilityLabel = "Waypoint \(waypoint.number)"
+        accessibilityValue = [waypoint.isFavorite ? "Favorite" : nil, isDestination ? "Navigating here" : nil]
+            .compactMap(\.self).joined(separator: ", ")
     }
 
     private func resize(_ view: UIView, to diameter: CGFloat) {

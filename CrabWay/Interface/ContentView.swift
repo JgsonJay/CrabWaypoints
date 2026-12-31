@@ -25,6 +25,7 @@ struct ContentView: View {
         .animation(.snappy(duration: 0.25), value: model.destination?.id)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .sensoryFeedback(.success, trigger: model.store.waypoints.count) { old, new in new > old }
+        .sensoryFeedback(.selection, trigger: model.store.waypoints.filter(\.isFavorite).count)
         .alert(alertTitle, isPresented: isAlertPresented, presenting: model.alert, actions: alertActions, message: alertMessage)
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
@@ -65,6 +66,7 @@ struct ContentView: View {
                     waypoint: waypoint,
                     distance: location.fix.map { Formatting.distance($0.distance(to: waypoint.coordinate), units: units) },
                     isDestination: waypoint.id == model.destination?.id,
+                    onToggleFavorite: { model.toggleFavorite(waypoint) },
                     onRemove: { model.alert = .confirmRemoval(waypoint) },
                     onNavigate: { model.navigate(to: waypoint) },
                     onClose: { model.selectedID = nil }

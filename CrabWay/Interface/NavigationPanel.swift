@@ -10,7 +10,7 @@ struct NavigationPanel: View {
     var body: some View {
         VStack(spacing: 10) {
             HStack(spacing: 12) {
-                WaypointBadge(number: waypoint.number, color: Theme.navigation)
+                WaypointBadge(waypoint: waypoint, isDestination: true)
                 Text("Navigating to #\(waypoint.number)")
                     .font(.headline)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -73,18 +73,22 @@ struct NavigationPanel: View {
 }
 
 struct WaypointBadge: View {
-    let number: Int
-    let color: Color
+    let waypoint: Waypoint
+    let isDestination: Bool
+
+    private var style: WaypointStyle {
+        WaypointStyle(isFavorite: waypoint.isFavorite, isDestination: isDestination)
+    }
 
     var body: some View {
-        Text("\(number)")
+        Text("\(waypoint.number)")
             .font(.system(size: 18, weight: .heavy))
-            .foregroundStyle(.white)
+            .foregroundStyle(Color(uiColor: style.ink))
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .padding(4)
             .frame(width: 40, height: 40)
-            .background(color, in: .circle)
+            .background(Color(uiColor: style.fill), in: .circle)
             .accessibilityHidden(true)
     }
 }

@@ -61,7 +61,8 @@ final class MapCoordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDele
         self.parent = parent
 
         updateWaypoints(on: map)
-        if old.selectedID != parent.selectedID || old.destination?.id != parent.destination?.id {
+        if old.selectedID != parent.selectedID || old.destination?.id != parent.destination?.id
+            || old.waypoints != parent.waypoints {
             refreshWaypointMarkers(on: map)
         }
         updateUser(on: map)
@@ -121,24 +122,25 @@ final class MapCoordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDele
 
     private func updateWaypoints(on map: MKMapView) {
         let shown = map.annotations.compactMap { $0 as? WaypointAnnotation }
-        let shownIDs = Set(shown.map(\.waypoint.id))
+        let shownIDs = Set(shown.map(\.id))
         let currentIDs = Set(parent.waypoints.map(\.id))
         guard shownIDs != currentIDs else { return }
-        map.removeAnnotations(shown.filter { !currentIDs.contains($0.waypoint.id) })
+        map.removeAnnotations(shown.filter { !currentIDs.contains($0.id) })
         map.addAnnotations(parent.waypoints.filter { !shownIDs.contains($0.id) }.map(WaypointAnnotation.init))
     }
 
     private func refreshWaypointMarkers(on map: MKMapView) {
         for case let annotation as WaypointAnnotation in map.annotations {
             if let view = map.view(for: annotation) as? WaypointMarkerView {
-                configure(view, for: annotation.waypoint)
+                configure(view, for: annotation)
             }
         }
     }
 
-    private func configure(_ view: WaypointMarkerView, for waypoint: Waypoint) {
+    private func configure(_ view: WaypointMarkerView, for annotation: WaypointAnnotation) {
+        guard let waypoint = parent.waypoints.first(where: { $0.id == annotation.id }) else { return }
         view.update(
-            number: waypoint.number,
+            with: waypoint,
             isSelected: waypoint.id == parent.selectedID,
             isDestination: waypoint.id == parent.destination?.id
         )
@@ -232,7 +234,7 @@ final class MapCoordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDele
             return view
         case let annotation as WaypointAnnotation:
             let view = mapView.dequeueReusableAnnotationView(withIdentifier: Self.waypointReuseID, for: annotation)
-            if let view = view as? WaypointMarkerView { configure(view, for: annotation.waypoint) }
+            if let view = view as? WaypointMarkerView { configure(view, for: annotation) }
             return view
         default:
             return nil

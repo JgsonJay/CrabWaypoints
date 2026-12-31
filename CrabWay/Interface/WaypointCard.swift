@@ -5,6 +5,7 @@ struct WaypointCard: View {
     let waypoint: Waypoint
     let distance: String?
     let isDestination: Bool
+    let onToggleFavorite: () -> Void
     let onRemove: () -> Void
     let onNavigate: () -> Void
     let onClose: () -> Void
@@ -12,7 +13,7 @@ struct WaypointCard: View {
     var body: some View {
         VStack(spacing: 12) {
             HStack(spacing: 12) {
-                WaypointBadge(number: waypoint.number, color: isDestination ? Theme.navigation : Theme.waypoint)
+                WaypointBadge(waypoint: waypoint, isDestination: isDestination)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Waypoint \(waypoint.number)")
                         .font(.headline)
@@ -23,6 +24,15 @@ struct WaypointCard: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                Button(action: onToggleFavorite) {
+                    Image(systemName: waypoint.isFavorite ? "star.fill" : "star")
+                        .font(.title3.bold())
+                        .foregroundStyle(waypoint.isFavorite ? Theme.waypoint : .primary)
+                        .frame(width: 48, height: 48)
+                        .background(waypoint.isFavorite ? Theme.favorite : Color(uiColor: .tertiarySystemFill), in: .circle)
+                }
+                .accessibilityLabel("Favorite")
+                .accessibilityValue(waypoint.isFavorite ? "On" : "Off")
                 Button(action: onClose) {
                     Image(systemName: "xmark")
                         .font(.headline)
