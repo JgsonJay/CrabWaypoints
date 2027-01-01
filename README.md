@@ -62,3 +62,7 @@ Waypoints are stored in `waypoints.json` in the app's Application Support folder
 - **No nautical data.** The map doesn't show depth, hazards, channels or tides, and the route line can cross land. Don't use it as your only means of navigation.
 - **Tracking pauses in the background.** It resumes when you reopen the app. The screen stays on while you're navigating.
 - **Portrait only, and always north-up.**
+
+## License
+
+MIT. See [LICENSE](LICENSE).
