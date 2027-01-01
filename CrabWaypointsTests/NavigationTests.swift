@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import CrabWay
+@testable import CrabWaypoints
 
 struct NavigationEstimateTests {
     /// About 1112 m north of the default fix.

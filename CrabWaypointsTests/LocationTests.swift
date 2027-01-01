@@ -1,6 +1,6 @@
 import CoreLocation
 import Testing
-@testable import CrabWay
+@testable import CrabWaypoints
 
 struct LocationFixTests {
     @Test func invalidReadingsAreDropped() {

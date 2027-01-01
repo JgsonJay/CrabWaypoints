@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import CrabWay
+@testable import CrabWaypoints
 
 struct WaypointStoreTests {
     private let file = temporaryFile()

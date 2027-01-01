@@ -5,7 +5,7 @@
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.navigation</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>CrabWay uses your GPS position to save crabbing spots and guide you back to them.</string>
+	<string>CrabWaypoints uses your GPS position to save crabbing spots and guide you back to them.</string>
 	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
 	<dict>
 		<key>Waypoints</key>

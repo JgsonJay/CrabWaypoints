@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct CrabWayApp: App {
+struct CrabWaypointsApp: App {
     @State private var model = AppModel()
 
     var body: some Scene {

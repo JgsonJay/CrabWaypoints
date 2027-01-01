@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import CrabWay
+@testable import CrabWaypoints
 
 struct MarkerPickerTests {
     private let a = UUID(), b = UUID()

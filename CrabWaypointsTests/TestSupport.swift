@@ -1,5 +1,5 @@
 import Foundation
-@testable import CrabWay
+@testable import CrabWaypoints
 
 let start = Date(timeIntervalSince1970: 1_800_000_000)
 
@@ -36,5 +36,5 @@ func makeWalk(
 }
 
 func temporaryFile() -> URL {
-    URL.temporaryDirectory.appending(path: "crabway-tests/\(UUID().uuidString)/waypoints.json")
+    URL.temporaryDirectory.appending(path: "crabwaypoints-tests/\(UUID().uuidString)/waypoints.json")
 }

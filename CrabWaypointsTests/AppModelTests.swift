@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import CrabWay
+@testable import CrabWaypoints
 
 struct AppModelTests {
     private let model = AppModel(location: LocationService(), store: WaypointStore(fileURL: temporaryFile()))

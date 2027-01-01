@@ -1,4 +1,4 @@
-# CrabWay
+# CrabWaypoints
 
 An iPhone app for marking crabbing spots with GPS and finding your way back to them.
 
@@ -6,9 +6,9 @@ An iPhone app for marking crabbing spots with GPS and finding your way back to t
 
 You need Xcode 26 or later. The app runs on iOS 17 and later, iPhone only. There are no API keys, accounts or third-party packages.
 
-1. Open `CrabWay.xcodeproj` in Xcode.
+1. Open `CrabWaypoints.xcodeproj` in Xcode.
 2. To run in the simulator, choose an iPhone simulator and press **Run**. Set a position with **Features > Location** in the Simulator menu.
-3. To run on your iPhone, connect it, select the **CrabWay** target, open **Signing & Capabilities** and choose your team. A free Apple ID works. If Xcode says the bundle identifier is taken, change `app.crabway.CrabWay` to something unique. Then press **Run**.
+3. To run on your iPhone, connect it, select the **CrabWaypoints** target, open **Signing & Capabilities** and choose your team. A free Apple ID works. If Xcode says the bundle identifier is taken, change `app.crabwaypoints.CrabWaypoints` to something unique. Then press **Run**.
 
 Run the unit tests with **Product > Test**.
 
@@ -29,12 +29,12 @@ If `xcrun` can't find `simctl`, run `sudo xcode-select -s /Applications/Xcode.ap
 
 | Folder | What it does |
 |---|---|
-| `CrabWay/Location` | Reads GPS, filters out bad fixes, smooths speed and heading, detects signal loss |
-| `CrabWay/Waypoints` | The waypoint model and its saved file |
-| `CrabWay/Navigation` | Distance, time left, and how both are worded |
-| `CrabWay/Map` | The map, markers, route line and gestures |
-| `CrabWay/Interface` | Panels, buttons and alerts |
-| `CrabWay/App` | `AppModel`, which connects the parts above |
+| `CrabWaypoints/Location` | Reads GPS, filters out bad fixes, smooths speed and heading, detects signal loss |
+| `CrabWaypoints/Waypoints` | The waypoint model and its saved file |
+| `CrabWaypoints/Navigation` | Distance, time left, and how both are worded |
+| `CrabWaypoints/Map` | The map, markers, route line and gestures |
+| `CrabWaypoints/Interface` | Panels, buttons and alerts |
+| `CrabWaypoints/App` | `AppModel`, which connects the parts above |
 
 `LocationService` doesn't know about the map, so moving the map can't affect GPS. The map only displays what it's given.
 
